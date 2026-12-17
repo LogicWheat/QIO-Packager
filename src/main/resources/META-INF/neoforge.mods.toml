@@ -3,37 +3,37 @@ loaderVersion="[4,)"
 license="MIT"
 
 [[mods]]
-modId="${mod_id}"
+modId="qio_packager"
 version="${version}"
 displayName="${mod_name}"
-authors="QIO-Packager"
+authors="LogicWheat"
 logoFile="icon.png"
 description='''
 Bridges Create's Packager and Mekanism's QIO storage network. Packagers can read and package items out of an adjacent QIO Dashboard for Stock Ticker and Factory Gauge orders, and can unpack packages back into the QIO network.
 '''
 
-[[dependencies.${mod_id}]]
+[[dependencies.qio_packager]]
 modId="neoforge"
 type="required"
 versionRange="[21.1.219,)"
 ordering="NONE"
 side="BOTH"
 
-[[dependencies.${mod_id}]]
+[[dependencies.qio_packager]]
 modId="minecraft"
 type="required"
 versionRange="[1.21.1]"
 ordering="NONE"
 side="BOTH"
 
-[[dependencies.${mod_id}]]
+[[dependencies.qio_packager]]
 modId="create"
 type="required"
 versionRange="[6.0.10,)"
 ordering="AFTER"
 side="BOTH"
 
-[[dependencies.${mod_id}]]
+[[dependencies.qio_packager]]
 modId="mekanism"
 type="required"
 versionRange="[10.7.19,)"
