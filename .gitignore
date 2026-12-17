@@ -1,0 +1,25 @@
+# Gradle
+.gradle/
+build/
+*.log
+
+# Development runs
+run/
+run-gametest/
+
+# Optional local copies of build-time mod jars (dependencies are resolved by Gradle)
+libs/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local workspace metadata
+.agent-teams/
