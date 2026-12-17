@@ -9,7 +9,7 @@
 面向 **Minecraft 1.21.1 / NeoForge** 的机械动力（Create）与通用机械（Mekanism）附属模组，用来联通机械动力的 **打包机（Packager）** 与通用机械的 **QIO 存储网络**。
 
 - 模组 ID：`qio_packager`
-- 版本：`1.0.0`
+- 版本：`1.0.1`
 - 开发/验证基准：NeoForge `21.1.219`、Create `6.0.10`、Mekanism `10.7.19.85`（模组元数据中为 `10.7.19`）
 - 许可证：MIT
 
@@ -29,7 +29,7 @@
 
 ## 安装
 
-将 `build/libs/qio-packager-1.0.0.jar` 放入 `mods/` 目录，同时安装：
+将 `build/libs/qio-packager-1.0.1.jar` 放入 `mods/` 目录，同时安装：
 
 - Minecraft `1.21.1`
 - NeoForge `21.1.219` 或更新版本
@@ -62,7 +62,7 @@
 产物：
 
 ```
-build/libs/qio-packager-1.0.0.jar
+build/libs/qio-packager-1.0.1.jar
 ```
 
 项目不包含第三方模组的二进制文件，构建时由 Gradle 自动下载以下依赖：
