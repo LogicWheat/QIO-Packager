@@ -7,6 +7,7 @@ modId="${mod_id}"
 version="${version}"
 displayName="${mod_name}"
 authors="QIO-Packager"
+logoFile="icon.png"
 description='''
 Bridges Create's Packager and Mekanism's QIO storage network. Packagers can read and package items out of an adjacent QIO Dashboard for Stock Ticker and Factory Gauge orders, and can unpack packages back into the QIO network.
 '''

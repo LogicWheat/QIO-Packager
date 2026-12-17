@@ -3,7 +3,7 @@
 **本模组使用DeepSeek V4.1 Flash 1214制作**
 
 <p align="center">
-  <img src="art/icon.png" alt="QIO-Packager icon" width="160">
+  <img src="icon.png" alt="QIO-Packager icon" width="160">
 </p>
 
 面向 **Minecraft 1.21.1 / NeoForge** 的机械动力（Create）与通用机械（Mekanism）附属模组，用来联通机械动力的 **打包机（Packager）** 与通用机械的 **QIO 存储网络**。

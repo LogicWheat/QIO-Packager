@@ -95,6 +95,10 @@ tasks.named('processResources', ProcessResources).configure {
             mod_name: mod_name
     ]
     inputs.properties replaceProperties
+    inputs.file('icon.png')
+    // The official icon lives at the repository root; bundle it at the jar root
+    // so NeoForge can show it in the mod list (logoFile="icon.png").
+    from('icon.png')
     filesMatching(['META-INF/neoforge.mods.toml']) {
         expand replaceProperties
     }
