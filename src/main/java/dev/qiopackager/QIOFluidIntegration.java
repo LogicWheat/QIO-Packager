@@ -1,8 +1,8 @@
 package dev.qiopackager;
 
 import dev.qiofluiddrive.qio.FluidFrequencyStorage;
-import dev.qiofluiddrive.qio.FluidNetworkHandler;
 import dev.qiofluiddrive.qio.FluidQIO;
+import dev.qiopackager.qio.QIOFluidDashboardHandler;
 import mekanism.api.inventory.qio.IQIOComponent;
 import mekanism.api.inventory.qio.IQIOFrequency;
 import mekanism.common.content.qio.QIOFrequency;
@@ -56,6 +56,6 @@ public final class QIOFluidIntegration {
             return null;
         }
         FluidFrequencyStorage storage = FluidQIO.getStorage(qio);
-        return storage == null ? null : new FluidNetworkHandler(storage);
+        return storage == null ? null : new QIOFluidDashboardHandler(storage);
     }
 }

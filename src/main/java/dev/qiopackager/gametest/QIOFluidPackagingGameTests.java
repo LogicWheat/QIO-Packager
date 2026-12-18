@@ -19,6 +19,7 @@ import dev.qiopackager.QIOPackager;
 import java.util.UUID;
 import mekanism.api.Action;
 import mekanism.api.security.SecurityMode;
+import mekanism.api.fluid.IMekanismFluidHandler;
 import mekanism.common.content.qio.QIOFrequency;
 import mekanism.common.lib.frequency.Frequency.FrequencyIdentity;
 import mekanism.common.lib.frequency.FrequencyType;
@@ -132,6 +133,15 @@ public final class QIOFluidPackagingGameTests {
                 Capabilities.FluidHandler.BLOCK, helper.absolutePos(DASHBOARD_POS), null);
         if (handler == null) {
             helper.fail("QIO Dashboard did not expose a fluid handler capability");
+            return;
+        }
+        // Mekanism's Jade/TOP/WTHIT integration asks instanceof IMekanismFluidHandler
+        // for tank lists. The dashboard must report no displayable Mekanism tanks so
+        // Jade does not try to list every stored QIO fluid, while the generic
+        // NeoForge fluid view above keeps exposing all fluids to the Fluid Packager.
+        if (!(handler instanceof IMekanismFluidHandler mekanismHandler)
+                || !mekanismHandler.getFluidTanks(null).isEmpty()) {
+            helper.fail("QIO Dashboard fluid handler would expose QIO fluids to Mekanism/Jade looking-at tooltips");
             return;
         }
         if (!hasTank(handler, water, 12_000) || !hasTank(handler, lava, 2_500)) {
