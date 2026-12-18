@@ -39,3 +39,17 @@ type="required"
 versionRange="[10.7.19,)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.qio_packager]]
+modId="qio_fluid_drive"
+type="optional"
+versionRange="[1.0.0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.qio_packager]]
+modId="fluidlogistics"
+type="optional"
+versionRange="[1.3.3,)"
+ordering="AFTER"
+side="BOTH"
