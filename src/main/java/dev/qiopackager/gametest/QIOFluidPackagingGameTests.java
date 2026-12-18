@@ -1,6 +1,11 @@
 package dev.qiopackager.gametest;
 
 import com.simibubi.create.content.logistics.packager.InventorySummary;
+import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour;
+import com.simibubi.create.content.logistics.packagerLink.LogisticsManager;
+import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlock;
+import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
+import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity;
 import com.yision.fluidlogistics.api.packager.PackageResourceTypes;
 import com.yision.fluidlogistics.api.packager.ResourcePackagers;
 import com.yision.fluidlogistics.content.logistics.fluidPackage.FluidPackageContentHelper;
@@ -26,6 +31,8 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -35,18 +42,23 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Optional fluid integration check against real Create 6.0.10, Mekanism
- * 10.7.19.85, QIO Fluid Drive 1.0.0, and Create: Fluid Logistic 1.3.3 block
+ * 10.7.19.85, QIO Drives 1.0.0, and Create: Fluid Logistic 1.3.3 block
  * entities. Run with {@code gradlew runGameTestServer}.
  */
 @GameTestHolder(QIOPackager.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class QIOFluidPackagingGameTests {
     private static final UUID TEST_PLAYER = UUID.fromString("00000000-0000-0000-0000-000000000041");
+    private static final UUID TEST_NETWORK = UUID.fromString("00000000-0000-0000-0000-000000000042");
     private static final String TEST_FREQUENCY = "qio_fluid_packaging_test";
 
     private static final BlockPos DRIVE_ARRAY_POS = new BlockPos(0, 1, 0);
     private static final BlockPos DASHBOARD_POS = new BlockPos(1, 1, 0);
     private static final BlockPos PACKAGER_POS = new BlockPos(2, 1, 0);
+    private static final BlockPos STOCK_LINK_POS = new BlockPos(2, 2, 0);
+    private static final BlockPos STOCK_TICKER_POS = new BlockPos(0, 1, 4);
+    private static final BlockPos REDSTONE_PACKAGER_POS = new BlockPos(1, 1, 1);
+    private static final BlockPos REDSTONE_POS = new BlockPos(2, 1, 1);
 
     private QIOFluidPackagingGameTests() {
     }
@@ -62,6 +74,20 @@ public final class QIOFluidPackagingGameTests {
                 .setValue(FluidPackagerBlock.FACING, Direction.EAST)
                 .setValue(FluidPackagerBlock.LINKED, true);
         helper.setBlock(PACKAGER_POS, packagerState);
+
+        // A second Fluid Packager is deliberately left unlinked: in Create,
+        // redstone activation only applies to unlinked packagers (redstone mode).
+        // It also targets the QIO Dashboard, which is directly north of it.
+        BlockState redstonePackagerState = AllBlocks.FLUID_PACKAGER.getDefaultState()
+                .setValue(FluidPackagerBlock.FACING, Direction.SOUTH)
+                .setValue(FluidPackagerBlock.LINKED, false);
+        helper.setBlock(REDSTONE_PACKAGER_POS, redstonePackagerState);
+
+        BlockState stockLinkState = com.simibubi.create.AllBlocks.STOCK_LINK.getDefaultState()
+                .setValue(PackagerLinkBlock.FACE, AttachFace.FLOOR)
+                .setValue(PackagerLinkBlock.FACING, Direction.NORTH);
+        helper.setBlock(STOCK_LINK_POS, stockLinkState);
+        helper.setBlock(STOCK_TICKER_POS, com.simibubi.create.AllBlocks.STOCK_TICKER.getDefaultState());
 
         // Let the block entities and their behaviours initialize first.
         helper.runAfterDelay(3, () -> testPackaging(helper));
@@ -88,7 +114,7 @@ public final class QIOFluidPackagingGameTests {
         }
         FluidFrequencyStorage storage = FluidQIO.getStorage(frequency);
         if (storage == null || !storage.hasDrives()) {
-            helper.fail("QIO Fluid Drive did not contribute fluid storage to the frequency");
+            helper.fail("QIO Drives did not contribute fluid storage to the frequency");
             return;
         }
 
@@ -133,24 +159,76 @@ public final class QIOFluidPackagingGameTests {
             return;
         }
 
-        // Requirement 2: packaging out takes the fluid from QIO and produces a real
-        // Create: Fluid Logistic fluid package.
-        ResourcePackagers.attemptToSend(packager, null);
-        ItemStack producedBox = packager.heldBox;
-        if (producedBox.isEmpty()) {
-            helper.fail("Fluid Packager did not produce a package from the QIO network");
+        // Requirement 2: the logistics network and a real Stock Ticker block entity
+        // must see the QIO fluids as available stock.
+        PackagerLinkBlockEntity stockLink = helper.getBlockEntity(STOCK_LINK_POS);
+        stockLink.behaviour.freqId = TEST_NETWORK;
+        LogisticallyLinkedBehaviour.keepAlive(stockLink.behaviour);
+        StockTickerBlockEntity stockTicker = helper.getBlockEntity(STOCK_TICKER_POS);
+        stockTicker.behaviour.freqId = TEST_NETWORK;
+        LogisticsManager.ACCURATE_SUMMARIES.invalidate(TEST_NETWORK);
+        InventorySummary network = LogisticsManager.getSummaryOfNetwork(TEST_NETWORK, true);
+        if (countFluid(network, water) != 12_000 || countFluid(network, lava) != 2_500) {
+            helper.fail("Logistics network summary does not expose QIO fluids: water="
+                    + countFluid(network, water) + ", lava=" + countFluid(network, lava));
             return;
         }
-        int perPackage = PackageResourceTypes.getFluidPerPackage();
-        int expectedAmount = Math.min(perPackage, 12_000);
+        InventorySummary tickerSummary = stockTicker.getAccurateSummary();
+        if (countFluid(tickerSummary, water) != 12_000 || countFluid(tickerSummary, lava) != 2_500) {
+            helper.fail("Stock Ticker does not see QIO fluids: water="
+                    + countFluid(tickerSummary, water) + ", lava=" + countFluid(tickerSummary, lava));
+            return;
+        }
+
+        // Requirement 3: a real redstone signal to an unlinked Fluid Packager must
+        // make it package fluid out of QIO. Place a redstone block next to the
+        // unlinked packager and check a few ticks later.
+        FluidPackagerBlockEntity redstonePackager = helper.getBlockEntity(REDSTONE_PACKAGER_POS);
+        redstonePackager.fluidTarget.findNewCapability();
+        if (redstonePackager.fluidTarget.getInventory() == null) {
+            helper.fail("Redstone-mode Fluid Packager did not see the QIO Dashboard fluid handler");
+            return;
+        }
+        helper.setBlock(REDSTONE_POS, Blocks.REDSTONE_BLOCK.defaultBlockState());
+        helper.runAfterDelay(5, () -> assertRedstonePackaged(helper, storage, water, lava));
+    }
+
+    private static void assertRedstonePackaged(
+            GameTestHelper helper, FluidFrequencyStorage storage, FluidStack water, FluidStack lava) {
+        FluidPackagerBlockEntity packager = helper.getBlockEntity(REDSTONE_PACKAGER_POS);
+        if (!packager.redstonePowered) {
+            helper.fail("Fluid Packager did not receive redstone power");
+            return;
+        }
+        ItemStack producedBox = packager.heldBox;
+        if (producedBox.isEmpty()) {
+            helper.fail("Redstone-powered Fluid Packager did not produce a package from the QIO network");
+            return;
+        }
         FluidStack producedFluid = FluidPackageContentHelper.getSingleContainedFluid(producedBox);
-        if (!FluidStack.isSameFluidSameComponents(water, producedFluid) || producedFluid.getAmount() != expectedAmount) {
-            helper.fail("Produced fluid package does not contain the expected water: "
+        int perPackage = PackageResourceTypes.getFluidPerPackage();
+        FluidStack packagedFluid;
+        int initialAmount;
+        if (FluidStack.isSameFluidSameComponents(water, producedFluid)) {
+            packagedFluid = water;
+            initialAmount = 12_000;
+        } else if (FluidStack.isSameFluidSameComponents(lava, producedFluid)) {
+            packagedFluid = lava;
+            initialAmount = 2_500;
+        } else {
+            helper.fail("Redstone-powered Fluid Packager produced an unexpected fluid: " + producedFluid);
+            return;
+        }
+        int expectedAmount = Math.min(perPackage, initialAmount);
+        if (producedFluid.getAmount() != expectedAmount) {
+            helper.fail("Produced fluid package has the wrong amount: "
                     + producedFluid.getAmount() + " mB of " + producedFluid.getFluid());
             return;
         }
-        if (storage.getStored(water) != 12_000 - expectedAmount || storage.getStored(lava) != 2_500) {
-            helper.fail("Packaging did not deduct exactly the packaged water from QIO storage: water="
+        long expectedWater = water.equals(packagedFluid) ? 12_000 - expectedAmount : 12_000;
+        long expectedLava = lava.equals(packagedFluid) ? 2_500 - expectedAmount : 2_500;
+        if (storage.getStored(water) != expectedWater || storage.getStored(lava) != expectedLava) {
+            helper.fail("Packaging did not deduct exactly the packaged fluid from QIO storage: water="
                     + storage.getStored(water) + ", lava=" + storage.getStored(lava));
             return;
         }
@@ -164,9 +242,9 @@ public final class QIOFluidPackagingGameTests {
             helper.fail("Fluid Packager refused to unpack the fluid package into the QIO Dashboard");
             return;
         }
-        if (storage.getStored(water) != 12_000) {
-            helper.fail("Unpacking did not restore the water to QIO storage: water="
-                    + storage.getStored(water));
+        if (storage.getStored(water) != 12_000 || storage.getStored(lava) != 2_500) {
+            helper.fail("Unpacking did not restore the fluid to QIO storage: water="
+                    + storage.getStored(water) + ", lava=" + storage.getStored(lava));
             return;
         }
 

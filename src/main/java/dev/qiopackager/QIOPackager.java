@@ -17,10 +17,10 @@ public final class QIOPackager {
     public QIOPackager(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(QIOPackager::registerCapabilities);
         modEventBus.addListener(QIOPackager::commonSetup);
-        // QIO Fluid Drive and Create: Fluid Logistic are optional integrations.
+        // QIO Drives and Create: Fluid Logistic are optional integrations.
         // Only touch the fluid bridge class when both are installed so the mod
         // still loads with just Create + Mekanism.
-        if (ModList.get().isLoaded("qio_fluid_drive") && ModList.get().isLoaded("fluidlogistics")) {
+        if (ModList.get().isLoaded("qio_drives") && ModList.get().isLoaded("fluidlogistics")) {
             QIOFluidIntegration.register(modEventBus);
         }
     }

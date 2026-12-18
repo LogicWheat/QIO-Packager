@@ -41,7 +41,7 @@ ordering="AFTER"
 side="BOTH"
 
 [[dependencies.qio_packager]]
-modId="qio_fluid_drive"
+modId="qio_drives"
 type="optional"
 versionRange="[1.0.0,)"
 ordering="AFTER"

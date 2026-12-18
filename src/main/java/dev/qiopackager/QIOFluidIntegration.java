@@ -14,7 +14,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Optional bridge for QIO Fluid Drive and Create: Fluid Logistic.
+ * Optional bridge for QIO Drives and Create: Fluid Logistic.
  *
  * <p>Exposes a QIO frequency's fluid storage as a standard NeoForge fluid
  * handler on Mekanism's QIO Dashboard. Create: Fluid Logistic's Fluid Packager
@@ -44,7 +44,7 @@ public final class QIOFluidIntegration {
 
     /**
      * @return a live view of the dashboard's QIO fluids, or {@code null} when
-     * the dashboard has no active frequency or no QIO Fluid Drive storage.
+     * the dashboard has no active frequency or no QIO Drives fluid storage.
      */
     @Nullable
     public static IFluidHandler getFluidHandler(@Nullable IQIOComponent dashboard) {
