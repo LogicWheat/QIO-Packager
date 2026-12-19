@@ -9,7 +9,7 @@
 面向 **Minecraft 1.21.1 / NeoForge** 的机械动力（Create）与通用机械（Mekanism）附属模组，用来联通机械动力的 **打包机（Packager）**、**Create: Fluid Logistic 的流体打包机（Fluid Packager）** 与通用机械的 **QIO 存储网络**。
 
 - 模组 ID：`qio_packager`
-- 版本：`1.1.2`
+- 版本：`1.1.3`
 - 开发/验证基准：NeoForge `21.1.219`、Create `6.0.10`、Mekanism `10.7.19.85`（模组元数据中为 `10.7.19`）；流体兼容部分另需 QIO Drives `1.0.0`、Create: Fluid Logistic `1.3.3`
 - 许可证：MIT
 
@@ -30,11 +30,11 @@
 5. **流体打包机兼容（可选）**
    同时安装 **QIO Drives** 和 **Create: Fluid Logistic** 时，QIO 仪表板还会通过本模组暴露标准的 NeoForge 流体能力（`Capabilities.FluidHandler.BLOCK`）。Create: Fluid Logistic 的**流体打包机**可以像使用普通储罐一样读取该仪表板所在的 QIO 频率：扫描 QIO 中存储的流体、把流体打包成流体包裹，也可以把流体包裹拆回 QIO 网络。未安装这两个模组时此功能自动跳过，物品打包功能不受影响。
 
-   为了避免 Mekanism 的 Jade / TOP / WTHIT 联动把 QIO 网络里的每种流体都当成一个储罐列在 QIO 仪表板提示里（流体种类多时会刷满屏幕），本模组暴露的流体处理器在 Mekanism 的“查看方块”视图里故意返回 **0 个储罐**；Jade 不再显示 QIO 仪表板里的流体列表，而流体打包机使用的通用 NeoForge 流体能力仍然能看到并抽取 QIO 中的全部流体。无需修改 Jade 配置。
+   Jade 本体与 Mekanism / TOP / WTHIT 的查看联动都会用**无方向**（unsided）查询读取方块流体能力，并把每种流体都当成一个储罐列在 QIO 仪表板提示里；流体种类多时会刷满屏幕，即使只有驱动器而没有流体也会出现一个空槽。本模组只在**带方向**的查询中暴露 QIO 流体能力（Create 的流体打包机正是按目标面方向查询），无方向查询直接返回空；同时在 Mekanism 的查看视图里返回 **0 个储罐**作为第二层保护。这样 Jade 不会再显示 QIO 仪表板的空流体槽或流体列表，而流体打包机仍能正常看到并抽取 QIO 中的全部流体。无需修改 Jade 配置。
 
 ## 安装
 
-将 `build/libs/qio-packager-1.1.2.jar` 放入 `mods/` 目录，同时安装：
+将 `build/libs/qio-packager-1.1.3.jar` 放入 `mods/` 目录，同时安装：
 
 - Minecraft `1.21.1`
 - NeoForge `21.1.219` 或更新版本
@@ -80,7 +80,7 @@
 
 **红石信号说明：** 按 Create 的原生规则，只有**没有连接仓储链接站**的流体打包机处于红石模式。未连接时给流体打包机通入红石信号，它会直接从 QIO 流体库存手动打包出一个流体包裹；已经贴上仓储链接站（已连接物流网络）的流体打包机用于处理仓储发报机 / 工厂仪表的订单，此时红石信号不会触发手动打包。
 
-**Jade 显示说明：** QIO 仪表板的液体/流体列表不会出现在 Mekanism 的 Jade 提示中（同理不会出现在 TOP / WTHIT 中）；查看 QIO 中存了哪些流体请直接查看 QIO 仪表板界面。
+**Jade 显示说明：** QIO 仪表板不会在 Jade（包括 Mekanism 的 Jade 联动）或 TOP / WTHIT 中显示流体槽或流体列表，即使 QIO 阵列里装有流体驱动器也是如此；查看 QIO 中存了哪些流体请直接查看 QIO 仪表板界面。
 
 ## 构建
 
@@ -89,7 +89,7 @@
 产物：
 
 ```
-build/libs/qio-packager-1.1.2.jar
+build/libs/qio-packager-1.1.3.jar
 ```
 
 项目不包含第三方模组的二进制文件，构建时由 Gradle 自动下载以下依赖：
@@ -140,7 +140,7 @@ libs/
 流体兼容测试另外验证：
 
 - QIO 仪表板暴露流体能力，能读取 QIO 中存储的水与岩浆；
-- 该流体能力在 Mekanism 的 looking-at 视图（Jade/TOP/WTHIT）中返回空储罐列表，因此 Jade 不会列出 QIO 中的每种流体；
+- 无方向的 looking-at 查询（Jade/TOP/WTHIT 与 Mekanism 查看联动使用的查询方式）拿不到 QIO 仪表板的流体能力，因此既不会显示空流体槽也不会列出 QIO 中的流体；带方向的查询仍返回全部流体，且 Mekanism 查看视图即使被调用也返回空储罐列表；
 - Create: Fluid Logistic 流体打包机通过自身的 `fluidTarget` 发现 QIO 流体来源；
 - `getAvailableItems()` 与资源打包机 API 都列出 QIO 中的流体库存；
 - 物流网络摘要与真实仓储发报机方块实体的 `getAccurateSummary()` 都能看到 QIO 中存储的水与岩浆；

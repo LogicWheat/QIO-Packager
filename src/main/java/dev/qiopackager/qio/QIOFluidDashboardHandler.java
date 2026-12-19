@@ -21,12 +21,11 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>Mekanism's looking-at integrations (Jade, The One Probe, WTHIT) treat any
  * QIO Dashboard fluid capability as a block tank and render every non-empty tank
- * in the tooltip. Since a QIO network can hold dozens or hundreds of different
- * fluids, that list would overflow the screen. This class also implements
- * {@link IMekanismFluidHandler} but reports an empty Mekanism tank list, so
- * Jade and friends add no fluid lines for the dashboard, while generic
- * {@link IFluidHandler} consumers such as the Fluid Packager still see all
- * fluids.</p>
+ * in the tooltip. The capability itself is not exposed to unsided looking-at
+ * queries at all (see {@code QIOFluidIntegration.getFluidHandler}). As a second
+ * layer of protection this class also implements {@link IMekanismFluidHandler}
+ * with an empty Mekanism tank list, while generic {@link IFluidHandler}
+ * consumers such as the Fluid Packager still see all fluids.</p>
  */
 public final class QIOFluidDashboardHandler implements IFluidHandler, IMekanismFluidHandler {
     private final FluidNetworkHandler generic;

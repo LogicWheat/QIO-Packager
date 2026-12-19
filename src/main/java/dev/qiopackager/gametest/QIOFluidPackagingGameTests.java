@@ -127,18 +127,27 @@ public final class QIOFluidPackagingGameTests {
             return;
         }
 
-        // QIO-Packager must expose the QIO fluid storage as a normal NeoForge fluid
-        // handler on the dashboard so Create's TankManipulationBehaviour can find it.
-        IFluidHandler handler = helper.getLevel().getCapability(
+        // Jade/TOP/WTHIT and Mekanism's looking-at integrations query the capability
+        // without a side (context == null). QIO-Packager must not expose QIO fluid
+        // storage to those queries, otherwise Jade lists every stored QIO fluid as a
+        // device tank and the tooltip overflows the screen.
+        IFluidHandler unsidedHandler = helper.getLevel().getCapability(
                 Capabilities.FluidHandler.BLOCK, helper.absolutePos(DASHBOARD_POS), null);
-        if (handler == null) {
-            helper.fail("QIO Dashboard did not expose a fluid handler capability");
+        if (unsidedHandler != null) {
+            helper.fail("QIO Dashboard exposes its fluid capability to unsided Jade/TOP/WTHIT looking-at queries");
             return;
         }
-        // Mekanism's Jade/TOP/WTHIT integration asks instanceof IMekanismFluidHandler
-        // for tank lists. The dashboard must report no displayable Mekanism tanks so
-        // Jade does not try to list every stored QIO fluid, while the generic
-        // NeoForge fluid view above keeps exposing all fluids to the Fluid Packager.
+
+        // Create's TankManipulationBehaviour queries with the target face direction;
+        // QIO-Packager must expose the QIO fluid storage to that sided query.
+        IFluidHandler handler = helper.getLevel().getCapability(
+                Capabilities.FluidHandler.BLOCK, helper.absolutePos(DASHBOARD_POS), Direction.EAST);
+        if (handler == null) {
+            helper.fail("QIO Dashboard did not expose a sided fluid handler capability for Create");
+            return;
+        }
+        // Defence in depth: if any Mekanism looking-at path still reaches the
+        // handler, its Mekanism tank view must remain empty.
         if (!(handler instanceof IMekanismFluidHandler mekanismHandler)
                 || !mekanismHandler.getFluidTanks(null).isEmpty()) {
             helper.fail("QIO Dashboard fluid handler would expose QIO fluids to Mekanism/Jade looking-at tooltips");
