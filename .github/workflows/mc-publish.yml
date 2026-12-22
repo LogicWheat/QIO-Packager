@@ -1,0 +1,41 @@
+name: mc-publish
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Resolve version
+        id: version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Download release JAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          mkdir -p build/libs
+          gh release download "$TAG" --pattern "qio-packager-*.jar" --dir build/libs
+
+      - name: Publish to Modrinth and CurseForge
+        uses: Kira-NT/mc-publish@v3
+        with:
+          files: build/libs/qio-packager-*.jar
+          modrinth-id: IzORGenP
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          curseforge-id: 1881383
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          name: QIO-Packager ${{ steps.version.outputs.version }}
+          version: ${{ steps.version.outputs.version }}
+          version-type: release
+          loaders: neoforge
+          game-versions: 1.21.1
+          environment: client | server
+          java: 21
