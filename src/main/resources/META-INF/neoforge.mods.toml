@@ -9,7 +9,7 @@ displayName="${mod_name}"
 authors="LogicWheat"
 logoFile="icon.png"
 description='''
-Bridges Create's Packager and Mekanism's QIO storage network. Packagers can read and package items out of an adjacent QIO Dashboard for Stock Ticker and Factory Gauge orders, and can unpack packages back into the QIO network.
+Bridges Create's Packager and Mekanism's QIO storage network: Packagers can read, package and unpack items via an adjacent QIO Dashboard for Stock Ticker and Factory Gauge orders. When QIO Drives and Create: Fluid Logistic are installed, its Fluid Packager can also package fluids out of the QIO network and unpack fluid packages back into it.
 '''
 
 [[dependencies.qio_packager]]
