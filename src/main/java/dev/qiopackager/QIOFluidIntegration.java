@@ -1,7 +1,7 @@
 package dev.qiopackager;
 
-import dev.qiofluiddrive.qio.FluidFrequencyStorage;
-import dev.qiofluiddrive.qio.FluidQIO;
+import dev.qiodrive.qio.FluidFrequencyStorage;
+import dev.qiodrive.qio.FluidQIO;
 import dev.qiopackager.qio.QIOFluidDashboardHandler;
 import mekanism.api.inventory.qio.IQIOComponent;
 import mekanism.api.inventory.qio.IQIOFrequency;

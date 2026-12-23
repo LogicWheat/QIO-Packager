@@ -12,9 +12,9 @@ import com.yision.fluidlogistics.content.logistics.fluidPackage.FluidPackageCont
 import com.yision.fluidlogistics.content.logistics.fluidPackager.FluidPackagerBlock;
 import com.yision.fluidlogistics.content.logistics.fluidPackager.FluidPackagerBlockEntity;
 import com.yision.fluidlogistics.registry.AllBlocks;
-import dev.qiofluiddrive.qio.FluidFrequencyStorage;
-import dev.qiofluiddrive.qio.FluidQIO;
-import dev.qiofluiddrive.registry.ModItems;
+import dev.qiodrive.qio.FluidFrequencyStorage;
+import dev.qiodrive.qio.FluidQIO;
+import dev.qiodrive.registry.ModItems;
 import dev.qiopackager.QIOPackager;
 import java.util.UUID;
 import mekanism.api.Action;

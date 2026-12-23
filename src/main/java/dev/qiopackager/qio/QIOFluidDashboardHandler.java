@@ -1,7 +1,7 @@
 package dev.qiopackager.qio;
 
-import dev.qiofluiddrive.qio.FluidFrequencyStorage;
-import dev.qiofluiddrive.qio.FluidNetworkHandler;
+import dev.qiodrive.qio.FluidFrequencyStorage;
+import dev.qiodrive.qio.FluidNetworkHandler;
 import java.util.List;
 import mekanism.api.Action;
 import mekanism.api.fluid.IExtendedFluidTank;

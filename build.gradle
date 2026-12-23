@@ -55,7 +55,7 @@ neoForge {
 //   Registrate-MC1.21-1.3.0+67.jar
 //
 // Optional fluid integration (loaded only when both mods are present):
-//   qio-drives-1.0.0.jar
+//   MekMoreQIODrives.jar
 //   fluidlogistics-1.3.3-mc1.21.1.jar
 def localLibJars = [
         'create-1.21.1-6.0.10.jar',
@@ -76,7 +76,7 @@ dependencies {
         compileOnly "net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1"
         compileOnly "dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:1.0.6"
         compileOnly "com.tterrag.registrate:Registrate:MC1.21-1.3.0+67"
-        compileOnly files('libs/qio-drives-1.0.0.jar', 'libs/fluidlogistics-1.3.3-mc1.21.1.jar')
+        compileOnly files('libs/MekMoreQIODrives.jar', 'libs/fluidlogistics-1.3.3-mc1.21.1.jar')
 
         // Dev runs load the real mods from the same coordinates. They are not
         // bundled into the published addon jar, which only contains QIO-Packager.
@@ -85,7 +85,7 @@ dependencies {
         runtimeOnly "net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1"
         runtimeOnly "dev.engine-room.flywheel:flywheel-neoforge-1.21.1:1.0.6"
         runtimeOnly "com.tterrag.registrate:Registrate:MC1.21-1.3.0+67"
-        runtimeOnly files('libs/qio-drives-1.0.0.jar', 'libs/fluidlogistics-1.3.3-mc1.21.1.jar')
+        runtimeOnly files('libs/MekMoreQIODrives.jar', 'libs/fluidlogistics-1.3.3-mc1.21.1.jar')
     }
 }
 
