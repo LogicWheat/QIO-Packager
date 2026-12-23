@@ -43,7 +43,7 @@ side="BOTH"
 [[dependencies.qio_packager]]
 modId="qio_drives"
 type="optional"
-versionRange="[1.2.0,)"
+versionRange="[1.1.1,)"
 ordering="AFTER"
 side="BOTH"
 

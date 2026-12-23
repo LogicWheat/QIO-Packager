@@ -10,7 +10,7 @@ Create / Mekanism 1.21.1 附属模组，为 Create 打包机与 Create: Fluid Lo
 - NeoForge 21.1.219
 - Create 6.0.10（必需，构建时使用 Modrinth Maven）
 - Mekanism 10.7.19.85（必需；模组元数据版本为 10.7.19）
-- QIO Drives 1.2.0（可选运行时前置，流体兼容需要）
+- QIO Drives 1.1.1（可选运行时前置，流体兼容需要）
 - Create: Fluid Logistic 1.3.3（可选运行时前置，流体兼容需要）
 
 ## 构建与测试
@@ -43,7 +43,7 @@ libs/
 ```
 
 - 前 5 个核心依赖均存在时走本地离线构建；否则由 Gradle 从 Maven 解析。
-- `MekMoreQIODrives.jar`（QIO Drives 1.2.0+，包名 `dev.qiodrive`）与 `fluidlogistics-1.3.3-mc1.21.1.jar` 始终从 `libs/` 作为可选兼容依赖参与编译与开发测试；运行时只有同时安装 QIO Drives 1.2.0+ 与 Create: Fluid Logistic 才会加载流体桥接。
+- `MekMoreQIODrives.jar`（QIO Drives 1.1.1+，包名 `dev.qiodrive`）与 `fluidlogistics-1.3.3-mc1.21.1.jar` 始终从 `libs/` 作为可选兼容依赖参与编译与开发测试；运行时只有同时安装 QIO Drives 1.1.1+ 与 Create: Fluid Logistic 才会加载流体桥接。
 - GameTest 覆盖：物品库存读取、仓储发报机 / 工厂仪表下单打包、拆包入库、同频去重与容量保护；流体库存读取、仓储发报机流体摘要、红石信号打包、流体包裹拆回 QIO，以及 Jade / TOP / WTHIT 无方向查看不暴露 QIO 流体。
 
 ## 源码结构
